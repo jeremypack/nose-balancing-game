@@ -32,24 +32,7 @@ class FaceTracker {
 
             this.faceMesh.onResults((results) => this.onResults(results));
 
-            // Start camera
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: {
-                    width: { ideal: 640 },
-                    height: { ideal: 480 }
-                }
-            });
-
-            this.videoElement.srcObject = stream;
-            
-            // Wait for video to be ready
-            await new Promise((resolve) => {
-                this.videoElement.onloadedmetadata = () => {
-                    resolve();
-                };
-            });
-
-            // Initialize camera utils
+            // Initialize camera utils (this will request camera permission)
             this.camera = new Camera(this.videoElement, {
                 onFrame: async () => {
                     await this.faceMesh.send({ image: this.videoElement });

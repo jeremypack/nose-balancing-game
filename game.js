@@ -9,6 +9,17 @@ class Game {
         this.faceTracker = new FaceTracker();
         this.cameraInitialized = false;
         
+        // Load sea lion image
+        this.sealionImage = new Image();
+        this.sealionImage.src = 'assets/image/sealion.png';
+        this.sealionImageLoaded = false;
+        this.sealionImage.onload = () => {
+            this.sealionImageLoaded = true;
+        };
+        
+        // Load game over sound
+        this.gameOverAudio = new Audio('assets/sfx/gameover.m4a');
+        
         // Game state
         this.state = 'start'; // 'start', 'playing', 'gameover'
         this.score = 0;
@@ -23,9 +34,9 @@ class Game {
             radius: 40,
             vx: 0,
             vy: 0,
-            gravity: 0.3,
-            friction: 0.98,
-            bounceDamping: 0.7
+            gravity: 0.2,  // Reduced gravity for easier balancing
+            friction: 0.97,  // Slightly more friction to slow down faster
+            bounceDamping: 0.3  // Much less bounce to prevent ball from bouncing off
         };
         
         // Nose tracking
@@ -150,16 +161,30 @@ class Game {
             const distance = Math.sqrt(dx * dx + dy * dy);
             
             // If ball is close to nose, apply balancing physics
-            if (distance < this.ball.radius + 30) {
-                // Transfer nose velocity to ball
-                const velocityTransfer = 0.3 * this.difficulty;
-                this.ball.vx += this.noseVelocity.x * velocityTransfer;
-                this.ball.vy += this.noseVelocity.y * velocityTransfer * 0.5;
+            if (distance < this.ball.radius + 15) {  // Ball radius + nose indicator radius
+                // Dampen gravity when ball is being balanced
+                this.ball.vy *= 0.92;  // Less dampening so ball feels heavier
                 
-                // Keep ball above nose
-                if (this.ball.y > this.nosePos.y - this.ball.radius) {
-                    this.ball.y = this.nosePos.y - this.ball.radius;
-                    this.ball.vy *= -0.3; // Small bounce
+                // Apply gentle tilt-based force (like a real balancing platform)
+                // The ball should roll based on the horizontal offset from nose
+                const tiltForce = 0.10 * this.difficulty;  // Higher tilt sensitivity for more challenge
+                this.ball.vx += dx * tiltForce * 0.01;
+                
+                // Transfer nose movement to ball - OPPOSITE direction for realistic physics
+                // When you move head right, ball should roll left (relative motion)
+                const movementTransfer = 0.15 * this.difficulty;  // Moderate movement transfer
+                this.ball.vx -= this.noseVelocity.x * movementTransfer;  // Reversed!
+                this.ball.vy -= this.noseVelocity.y * movementTransfer * 0.35;  // Reversed!
+                
+                // Very weak constraint - just a slight pull, not sticky
+                const constraintStrength = 0.01;  // Minimal magnetic effect
+                this.ball.vx += -dx * constraintStrength;
+                this.ball.vy += -dy * constraintStrength * 0.2;
+                
+                // Keep ball above nose with very soft bounce
+                if (this.ball.y > this.nosePos.y - this.ball.radius * 0.8) {
+                    this.ball.y = this.nosePos.y - this.ball.radius * 0.8;
+                    this.ball.vy = Math.min(this.ball.vy, -0.5);  // Gentle upward push instead of bounce
                 }
                 
                 // Increment score while balancing
@@ -238,16 +263,28 @@ class Game {
     }
     
     drawNoseIndicator() {
-        if (!this.nosePos) return;
+        if (!this.nosePos || !this.sealionImageLoaded) return;
         
         this.ctx.save();
-        this.ctx.beginPath();
-        this.ctx.arc(this.nosePos.x, this.nosePos.y, 15, 0, Math.PI * 2);
-        this.ctx.fillStyle = 'rgba(255, 107, 107, 0.5)';
-        this.ctx.fill();
-        this.ctx.strokeStyle = 'rgba(255, 107, 107, 0.8)';
-        this.ctx.lineWidth = 2;
-        this.ctx.stroke();
+        
+        // Draw sea lion image - much bigger and positioned so nose is at the balancing point
+        const imageSize = 200; // Much bigger sea lion
+        // The sea lion's nose is offset to the left and near the top
+        const noseOffsetX = imageSize * 0.20; // Nose is 20% from the left (even further left)
+        const noseOffsetY = imageSize * 0.00; // Nose is right at the top edge
+        
+        // Position the image so the nose tip aligns with the tracking point
+        const imageX = this.nosePos.x - noseOffsetX;
+        const imageY = this.nosePos.y - noseOffsetY;
+        
+        this.ctx.drawImage(
+            this.sealionImage,
+            imageX,
+            imageY,
+            imageSize,
+            imageSize
+        );
+        
         this.ctx.restore();
     }
     
@@ -304,29 +341,16 @@ class Game {
     }
     
     playGameOverSound() {
-        if (!this.audioContext) return;
-        
-        // Descending "sad" sound
-        const now = this.audioContext.currentTime;
-        const oscillator = this.audioContext.createOscillator();
-        const gainNode = this.audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(this.audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(400, now);
-        oscillator.frequency.exponentialRampToValueAtTime(200, now + 0.5);
-        
-        gainNode.gain.setValueAtTime(0.2, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-        
-        oscillator.start(now);
-        oscillator.stop(now + 0.5);
+        // Play the game over audio file
+        this.gameOverAudio.currentTime = 0; // Reset to start in case it was played before
+        this.gameOverAudio.play().catch(err => {
+            console.log('Could not play game over sound:', err);
+        });
     }
     
     render() {
         // Clear canvas
-        this.ctx.fillStyle = '#E8F4F8';
+        this.ctx.fillStyle = '#B6E7F3';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
         
         if (this.state === 'playing') {
