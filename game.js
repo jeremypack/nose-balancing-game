@@ -7,6 +7,7 @@ class Game {
         
         // Face tracker
         this.faceTracker = new FaceTracker();
+        this.cameraInitialized = false;
         
         // Game state
         this.state = 'start'; // 'start', 'playing', 'gameover'
@@ -71,24 +72,32 @@ class Game {
         this.loading.classList.remove('hidden');
         this.startScreen.classList.add('hidden');
         
-        // Initialize face tracker
-        const videoElement = document.getElementById('webcam');
-        const success = await this.faceTracker.initialize(
-            videoElement,
-            this.canvas.width,
-            this.canvas.height
-        );
-        
-        this.loading.classList.add('hidden');
-        
-        if (!success) {
-            alert('Could not access camera. Please allow camera access and try again.');
-            this.startScreen.classList.remove('hidden');
-            return;
+        // Initialize face tracker only once
+        if (!this.cameraInitialized) {
+            const videoElement = document.getElementById('webcam');
+            const success = await this.faceTracker.initialize(
+                videoElement,
+                this.canvas.width,
+                this.canvas.height
+            );
+            
+            this.loading.classList.add('hidden');
+            
+            if (!success) {
+                alert('Could not access camera. Please allow camera access and try again.');
+                this.startScreen.classList.remove('hidden');
+                return;
+            }
+            
+            this.cameraInitialized = true;
+        } else {
+            this.loading.classList.add('hidden');
         }
         
         // Initialize audio context
-        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
         
         // Reset game state
         this.state = 'playing';
