@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nose Balancing Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Video feed (hidden but used for tracking) -->
+        <video id="webcam" autoplay playsinline></video>
+        
+        <!-- Game canvas -->
+        <canvas id="game-canvas"></canvas>
+        
+        <!-- UI Overlays -->
+        <div id="start-screen" class="overlay">
+            <h1>🏖️ Nose Balancing Game 🦭</h1>
+            <p>Balance the beach ball on your nose!</p>
+            <p class="instructions">Move your head to keep the ball balanced.<br>
+            The longer you balance, the higher your score!</p>
+            <button id="start-btn" class="game-btn">Start Game</button>
+            <p class="small-text">Allow camera access to play</p>
+        </div>
+        
+        <div id="game-over-screen" class="overlay hidden">
+            <h1>Game Over!</h1>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <p>Time: <span id="final-time">0</span>s</p>
+            <p>High Score: <span id="high-score-display">0</span></p>
+            <button id="restart-btn" class="game-btn">Play Again</button>
+        </div>
+        
+        <!-- In-game HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-item">
+                <span class="hud-label">Score:</span>
+                <span id="score">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">Time:</span>
+                <span id="timer">0</span>s
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">High Score:</span>
+                <span id="high-score">0</span>
+            </div>
+        </div>
+        
+        <!-- Loading indicator -->
+        <div id="loading" class="hidden">
+            <p>Loading face tracking...</p>
+        </div>
+    </div>
+    
+    <!-- MediaPipe dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    
+    <!-- Game scripts -->
+    <script src="face-tracker.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+
