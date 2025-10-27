@@ -142,6 +142,26 @@ body {
     font-weight: bold;
 }
 
+.combo-indicator {
+    animation: comboGlow 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes comboGlow {
+    from {
+        transform: scale(1);
+        text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    }
+    to {
+        transform: scale(1.05);
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    }
+}
+
+#combo-value {
+    color: #FFD700;
+    font-weight: bold;
+}
+
 #loading {
     position: absolute;
     top: 50%;
